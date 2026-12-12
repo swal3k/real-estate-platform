@@ -1,0 +1,40 @@
+{
+  "name": "docplanner-estate",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d --wait || docker-compose up -d --wait",
+    "migrate": "npm run migrate -w apps/api",
+    "ingest:fetch": "npm run ingest:fetch -w apps/api",
+    "ingest:extract": "npm run ingest:extract -w apps/api",
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/shared --noEmit && tsc -p apps/api --noEmit && tsc -p apps/web --noEmit",
+    "seed": "npm run migrate && npm run seed -w apps/api",
+    "ingest:normalize": "npm run ingest:normalize -w apps/api",
+    "ingest:load": "npm run ingest:load -w apps/api",
+    "ingest": "npm run ingest:extract && npm run ingest:normalize && npm run ingest:enrich && npm run ingest:load",
+    "dev:api": "npm run dev -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "ingest:enrich": "npm run ingest:enrich -w apps/api",
+    "eval": "npm run eval -w apps/api",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^15.15.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^3.0.0"
+  }
+}

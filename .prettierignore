@@ -1,0 +1,8 @@
+node_modules
+dist
+data
+seed
+eval/*.json
+package-lock.json
+*.md
+.claude

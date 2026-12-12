@@ -1,0 +1,266 @@
+{
+ "portal": [
+  {
+   "sourceId": "68703691",
+   "totalMonthlyPln": 1600,
+   "depositPln": 1600,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68708906",
+   "totalMonthlyPln": 1700,
+   "depositPln": 1600,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": [
+    "room_area_looks_like_flat_area",
+    "location_approximate"
+   ]
+  },
+  {
+   "sourceId": "68712990",
+   "totalMonthlyPln": 1690,
+   "depositPln": 1790,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68718420",
+   "totalMonthlyPln": 2040,
+   "depositPln": 2300,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68722773",
+   "totalMonthlyPln": 1850,
+   "depositPln": 1850,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68725823",
+   "totalMonthlyPln": 2950,
+   "depositPln": 3000,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68725939",
+   "totalMonthlyPln": 3900,
+   "depositPln": null,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": [
+    "location_approximate"
+   ]
+  },
+  {
+   "sourceId": "68726023",
+   "totalMonthlyPln": 2800,
+   "depositPln": null,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68726145",
+   "totalMonthlyPln": 5232,
+   "depositPln": 5000,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68726205",
+   "totalMonthlyPln": 4000,
+   "depositPln": 4000,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68726224",
+   "totalMonthlyPln": 2600,
+   "depositPln": 1800,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68726254",
+   "totalMonthlyPln": 4800,
+   "depositPln": null,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": [
+    "location_approximate"
+   ]
+  },
+  {
+   "sourceId": "68726275",
+   "totalMonthlyPln": 16600,
+   "depositPln": 28000,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68726341",
+   "totalMonthlyPln": 4500,
+   "depositPln": 4600,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68726373",
+   "totalMonthlyPln": 4600,
+   "depositPln": null,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": [
+    "location_approximate"
+   ]
+  }
+ ],
+ "enriched": [
+  {
+   "sourceId": "68703691",
+   "totalMonthlyPln": 1600,
+   "depositPln": 1600,
+   "utilitiesIncluded": true,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68708906",
+   "totalMonthlyPln": 2150,
+   "depositPln": 1600,
+   "utilitiesIncluded": null,
+   "utilitiesPln": 450,
+   "qualityFlags": [
+    "room_area_looks_like_flat_area",
+    "location_approximate"
+   ]
+  },
+  {
+   "sourceId": "68712990",
+   "totalMonthlyPln": 1690,
+   "depositPln": 1790,
+   "utilitiesIncluded": true,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68718420",
+   "totalMonthlyPln": 2040,
+   "depositPln": 2300,
+   "utilitiesIncluded": false,
+   "utilitiesPln": null,
+   "qualityFlags": [
+    "admin_fee_is_utilities"
+   ]
+  },
+  {
+   "sourceId": "68722773",
+   "totalMonthlyPln": 1850,
+   "depositPln": 1850,
+   "utilitiesIncluded": false,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68725823",
+   "totalMonthlyPln": 2950,
+   "depositPln": 3000,
+   "utilitiesIncluded": false,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68725939",
+   "totalMonthlyPln": 3900,
+   "depositPln": 3300,
+   "utilitiesIncluded": false,
+   "utilitiesPln": null,
+   "qualityFlags": [
+    "location_approximate"
+   ]
+  },
+  {
+   "sourceId": "68726023",
+   "totalMonthlyPln": 2950,
+   "depositPln": null,
+   "utilitiesIncluded": false,
+   "utilitiesPln": 150,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68726145",
+   "totalMonthlyPln": 5232,
+   "depositPln": 5000,
+   "utilitiesIncluded": false,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68726205",
+   "totalMonthlyPln": 4200,
+   "depositPln": 4000,
+   "utilitiesIncluded": false,
+   "utilitiesPln": 200,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68726224",
+   "totalMonthlyPln": 2600,
+   "depositPln": 1800,
+   "utilitiesIncluded": false,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68726254",
+   "totalMonthlyPln": 4800,
+   "depositPln": 6000,
+   "utilitiesIncluded": false,
+   "utilitiesPln": null,
+   "qualityFlags": [
+    "location_approximate"
+   ]
+  },
+  {
+   "sourceId": "68726275",
+   "totalMonthlyPln": 16600,
+   "depositPln": 28000,
+   "utilitiesIncluded": false,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68726341",
+   "totalMonthlyPln": 4500,
+   "depositPln": 4600,
+   "utilitiesIncluded": false,
+   "utilitiesPln": null,
+   "qualityFlags": []
+  },
+  {
+   "sourceId": "68726373",
+   "totalMonthlyPln": 4600,
+   "depositPln": 4000,
+   "utilitiesIncluded": null,
+   "utilitiesPln": null,
+   "qualityFlags": [
+    "location_approximate"
+   ]
+  }
+ ]
+}

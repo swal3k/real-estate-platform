@@ -1,0 +1,20 @@
+{
+  "_about": "15 rent offers (every 4th rent offer in data/normalized.jsonl). Labelled by reading the description text only, without looking at model output. knownMonthly = rent + every monthly amount the text states; complete = nothing monthly left 'by usage' or unstated. deposit only where the text states it.",
+  "offers": [
+    { "sourceId": "68703691", "knownMonthly": 1600, "complete": true, "deposit": 1600, "note": "1300 + 300 flat-rate for all bills" },
+    { "sourceId": "68708906", "knownMonthly": 1700, "complete": true, "deposit": 1600, "note": "text 1250 + 450 bills; portal 1300 + 400, same total" },
+    { "sourceId": "68712990", "knownMonthly": 1690, "complete": true, "deposit": 1790, "note": "1240 + 450 flat-rate incl. electricity, water, heating, internet" },
+    { "sourceId": "68718420", "knownMonthly": 2040, "complete": true, "deposit": 2300, "note": "1740 + 300 fixed bills per person" },
+    { "sourceId": "68722773", "knownMonthly": 1850, "complete": true, "deposit": null, "note": "1550 + 300 bills" },
+    { "sourceId": "68725823", "knownMonthly": 2950, "complete": false, "deposit": 3000, "note": "2400 + 550 admin + electricity advance and internet, amounts unclear" },
+    { "sourceId": "68725939", "knownMonthly": 3900, "complete": false, "deposit": 3300, "note": "3300 + 600 admin; electricity by usage" },
+    { "sourceId": "68726023", "knownMonthly": 2850, "complete": true, "deposit": null, "note": "2300 + 400 flat-rate + ~150 utilities; portal says admin 500 (conflict)" },
+    { "sourceId": "68726145", "knownMonthly": 5232, "complete": false, "deposit": 5000, "note": "4400 + 832 admin; utilities not stated" },
+    { "sourceId": "68726205", "knownMonthly": 4200, "complete": true, "deposit": 4000, "note": "3200 + 800 admin + 200 gas and electricity" },
+    { "sourceId": "68726224", "knownMonthly": 2600, "complete": false, "deposit": 1800, "note": "1800 + 800 admin; electricity and gas by usage" },
+    { "sourceId": "68726254", "knownMonthly": 4800, "complete": false, "deposit": 6000, "note": "4100 + ~700 admin; electricity by usage" },
+    { "sourceId": "68726275", "knownMonthly": 16600, "complete": false, "deposit": 28000, "note": "14000 + 2600 admin and advances; electricity by usage" },
+    { "sourceId": "68726341", "knownMonthly": 4500, "complete": false, "deposit": 4600, "note": "3900 + 600 admin; electricity and internet extra" },
+    { "sourceId": "68726373", "knownMonthly": 4600, "complete": false, "deposit": 4000, "note": "3750 + 850 extra rent; utilities not stated" }
+  ]
+}

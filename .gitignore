@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+# Raw scraped pages stay local: they are re-creatable and we only commit the normalized seed.
+data/raw/
+data/*.jsonl
+.DS_Store
+*.log
+data/enrich-cache/
+.claude/
