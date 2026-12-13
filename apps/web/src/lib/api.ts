@@ -37,6 +37,7 @@ export function useRemote<T>(url: string | null, reloadKey = 0): Remote<T> {
 }
 
 export const listingsUrl = (params: URLSearchParams) => `/api/listings?${params.toString()}`;
+export const listingsBatchUrl = (ids: string[]) => `/api/listings/batch?ids=${ids.map(encodeURIComponent).join(',')}`;
 export const listingUrl = (id: string) => `/api/listings/${encodeURIComponent(id)}`;
 export type { Interpretation, ListingDetail, ListingsResponse };
 

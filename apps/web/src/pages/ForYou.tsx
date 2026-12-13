@@ -10,11 +10,12 @@ import { Suggestions } from '../components/Suggestions';
 import { chipsFor } from '../components/Understood';
 import { ListingRow } from '../components/ListingRow';
 import { Onboarding } from '../components/Onboarding';
+import { SavedOffers } from '../components/SavedOffers';
 import { EmptyState, ErrorState, ResultsSkeleton } from '../components/States';
 
-function useRecommendations(profile: Preferences | null, reload: number): Remote<RecommendationsResponse> {
+export function useRecommendations(profile: Preferences | null, reload: number, limit = 6): Remote<RecommendationsResponse> {
   const [state, setState] = useState<Remote<RecommendationsResponse>>({ status: 'loading' });
-  const body = profile ? JSON.stringify({ preferences: profile, limit: 6 }) : null;
+  const body = profile ? JSON.stringify({ preferences: profile, limit }) : null;
   useEffect(() => {
     if (!body) return;
     const ctrl = new AbortController();
@@ -47,6 +48,7 @@ export function ForYouPage() {
         <h1 tabIndex={-1} ref={headingRef}>
           For you
         </h1>
+        <SavedOffers />
         <Onboarding
           initial={profile}
           onSave={(p) => {
@@ -89,6 +91,8 @@ export function ForYouPage() {
           </button>
         </div>
       </div>
+
+      <SavedOffers />
 
       <section aria-labelledby="fy-results" aria-busy={remote.status === 'loading'}>
         <h2 id="fy-results" className="results-meta__count">
@@ -153,7 +157,7 @@ export function ForYouPage() {
             </ul>
             {remote.data.total > remote.data.items.length && (
               <p>
-                <Link to={`/?${params.toString()}`}>See all {remote.data.total} matching offers</Link>
+                <Link to={`/search?${params.toString()}`}>See all {remote.data.total} matching offers</Link>
               </p>
             )}
           </>

@@ -1,6 +1,6 @@
 # Lokum: rooms and flats by what you really pay each month
 
-A prototype for the Docplanner (Noa) recruitment task "Smart Real Estate Listings Platform". It uses 100 real otodom offers from Kraków and Warsaw, with search, filters, pagination, an offer page, a chat search, voice input and a "For you" page.
+A prototype for the Docplanner (Noa) recruitment task "Smart Real Estate Listings Platform". It uses 100 real otodom offers from Kraków and Warsaw, with a home page, search, filters, pagination, an offer page, a chat search, voice input, a chat guide and a "For you" page. The web app is an installable PWA.
 
 - **[REASONING.md](REASONING.md)**: the one-page reasoning (data, messy data, AI, assumption, metric, failure mode, next steps).
 - **[SCENARIOS.md](SCENARIOS.md)**: user journeys A, B and C with screenshots.
@@ -52,6 +52,8 @@ Alternatively, copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. `.env`
 | `npm run typecheck` | TypeScript, strict |
 | `npm run lint` | ESLint (typescript-eslint, React hooks rules) |
 | `npm run format:check` | Prettier; `npm run format` rewrites |
+| `npm run build -w apps/web` then `npm run preview -w apps/web` | Production build on port 4174, with the service worker, so the app can be installed (localhost counts as secure) |
+| `npm run icons -w apps/web` | Regenerates the app icons in `apps/web/public` from `icon.svg` |
 | `npm run eval` | Measures AI extraction and interpretation against hand labels in `eval/` (about $0.01 with a key; without one, only the rule-based reader is scored) |
 | `npm run ingest:fetch` | Re-downloads offers from otodom, one request every 1.5 s (slow, and optional) |
 | `npm run ingest` | extract → normalize → enrich (Claude, cached) → load, and re-exports the seed |
@@ -65,7 +67,7 @@ apps/api          Fastify 5 + mysql2
   search/         SQL builder (FULLTEXT, ST_Distance_Sphere, soft ranking), "cheap" percentile, relaxation, reasons
   interpret/      sentence → Preferences: Claude structured output, rule-based fallback
   geo/            known university locations → MySQL cache → Nominatim (1 request/s, cached)
-apps/web          React 19 + Vite, react-router, no UI kit
+apps/web          React 19 + Vite, react-router, no UI kit; vite-plugin-pwa (app shell cached, /api always from the network)
 ```
 
 **API endpoints:**
@@ -74,6 +76,7 @@ apps/web          React 19 + Vite, react-router, no UI kit
 |---|---|
 | `GET /api/listings` | Search, filter and paginate; returns `resolution`, which says what was loosened and the "cheap" cap |
 | `GET /api/listings/:id` | One offer |
+| `GET /api/listings/batch?ids=3,17,42` | Up to 50 offers by id, in one request (saved offers); unknown ids are left out |
 | `POST /api/interpret` | Turns a sentence into preferences |
 | `PATCH /api/search-events/:id` | Records search outcomes (see "Success metric") |
 | `POST /api/recommendations` | Picks for the "For you" page, with reasons |

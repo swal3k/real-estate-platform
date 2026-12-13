@@ -5,6 +5,7 @@ import type { ListingSummary } from '@estate/shared';
 import { sized } from '../lib/api';
 import { area, FEATURE_LABELS, floorLabel, roomsLabel } from '../lib/format';
 import { CostReceipt } from './CostReceipt';
+import { SaveButton } from './SaveButton';
 
 const ROW_FEATURES = ['balcony', 'furnished', 'lift', 'parking', 'pets_allowed'] as const;
 
@@ -45,13 +46,15 @@ export function ListingRow({
               onError={() => setPhotoFailed(true)}
             />
           )}
+          <span className="card__type">{l.propertyType === 'ROOM' ? 'Room' : 'Flat'}</span>
+          <SaveButton id={l.id} title={l.title} className="save-button--overlay" />
         </div>
         <div className="row__facts">
-          <h2 className="row__title" id={`t-${l.id}`}>
+          <h3 className="row__title" id={`t-${l.id}`}>
             <Link to={`/offer/${l.id}`} state={reasons ? { back: '/for-you' } : { from: search }} onClick={onOpen}>
               {l.title}
             </Link>
-          </h2>
+          </h3>
           <p className="row__place">{[l.district, l.city].filter(Boolean).join(', ')}</p>
           {reasons && reasons.length > 0 ? (
             <ul className="reasons" aria-label="Why this offer">

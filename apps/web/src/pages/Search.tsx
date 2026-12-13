@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BookmarkCheck, ChevronDown, Info, SlidersHorizontal } from 'lucide-react';
 import { preferencesToParams, type Interpretation } from '@estate/shared';
 import { ApiError, interpretText, listingsUrl, trackSearchEvent, useRemote, type ListingsResponse } from '../lib/api';
@@ -54,19 +54,39 @@ export function SearchPage() {
     setParams(next);
   };
   const clearFilters = () => setParams(clearedParams(transaction));
-  const hrefFor = (p: number) => `/?${applyPatch(params, { page: p === 1 ? null : String(p) }).toString()}`;
+  const hrefFor = (p: number) => `/search?${applyPatch(params, { page: p === 1 ? null : String(p) }).toString()}`;
 
   const ask = async (sentence: string) => {
     setReading('busy');
     try {
       const result = await interpretText(sentence);
-      setUnderstood(result);
-      setParams({ ...preferencesToParams(result.preferences), ...(result.eventId ? { ev: String(result.eventId) } : {}) });
+      const ev: Record<string, string> = result.eventId ? { ev: String(result.eventId) } : {};
+      // The sentence did not say rent or buy, but the app bar already does: answer the question from it.
+      const fromMode =
+        result.clarify && transaction === 'SELL' ? result.clarify.options.find((o) => o.params.transaction === 'SELL') : undefined;
+      if (fromMode) {
+        setUnderstood({ ...result, clarify: null });
+        setParams({ ...fromMode.params, ...ev });
+      } else {
+        setUnderstood(result);
+        setParams({ ...preferencesToParams(result.preferences), ...ev });
+      }
       setReading('idle');
     } catch {
       setReading('error');
     }
   };
+
+  // A sentence typed on the home page arrives in navigation state; read it once.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const pending = (location.state as { ask?: string } | null)?.ask;
+  useEffect(() => {
+    if (!pending) return;
+    navigate({ search: location.search }, { replace: true, state: null });
+    ask(pending);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per sentence handed over
+  }, [pending]);
 
   // After paging, move focus to the results heading so keyboard and screen reader users land on the new page.
   const firstRender = useRef(true);
@@ -100,13 +120,9 @@ export function SearchPage() {
             ? 'Rooms and flats to rent, by what you really pay each month'
             : 'Flats for sale, compared by price per m²'}
         </h1>
-        <SearchBar
-          transaction={transaction}
-          onTransactionChange={(t) => update({ transaction: t === 'RENT' ? null : t })}
-          onAsk={ask}
-          busy={reading === 'busy'}
-          failed={reading === 'error'}
-        />
+        <div data-ask-anchor>
+          <SearchBar onAsk={ask} busy={reading === 'busy'} failed={reading === 'error'} />
+        </div>
         {showUnderstood && understood.clarify && (
           <ClarifyQuestion
             clarify={understood.clarify}

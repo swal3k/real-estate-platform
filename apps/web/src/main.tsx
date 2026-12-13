@@ -1,6 +1,10 @@
-import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom';
+import { StrictMode, useEffect } from 'react';
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import { AppHeader } from './components/AppHeader';
+import { Assistant } from './components/Assistant';
+import { SiteFooter } from './components/SiteFooter';
+import { HomePage } from './pages/Home';
 import { SearchPage } from './pages/Search';
 import { OfferPage } from './pages/Offer';
 import { ForYouPage } from './pages/ForYou';
@@ -14,42 +18,41 @@ if (import.meta.env.DEV) {
   DevToggle = dev.DataToggle;
 }
 
+/** A new page starts at the top; changing filters on the same page keeps the scroll position. */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 function App() {
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="shell-header">
-        <div className="shell-header__inner">
-          <Link className="wordmark" to="/">
-            <span className="wordmark__mark" aria-hidden="true" />
-            Lokum
-          </Link>
-          <nav aria-label="Main" className="shell-nav">
-            <NavLink to="/" end>
-              Search
-            </NavLink>
-            <NavLink to="/for-you">For you</NavLink>
-          </nav>
-          <span className="shell-header__note">100 real offers in Kraków and Warszawa</span>
-        </div>
-      </header>
+      <ScrollToTop />
+      <AppHeader />
       <main id="main">
         <Routes>
-          <Route path="/" element={<SearchPage />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/search" element={<SearchPage />} />
           <Route path="/offer/:id" element={<OfferPage />} />
           <Route path="/for-you" element={<ForYouPage />} />
           <Route
             path="*"
             element={
               <p>
-                Page not found. <Link to="/">Go to search</Link>
+                Page not found. <Link to="/search">Search all offers</Link>
               </p>
             }
           />
         </Routes>
       </main>
+      <SiteFooter />
+      <Assistant />
       <DevToggle />
     </>
   );

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Mascot } from './Mascot';
 
 export function ResultsSkeleton({ rows = 4 }: { rows?: number }) {
   return (
@@ -26,6 +27,7 @@ export function ResultsSkeleton({ rows = 4 }: { rows?: number }) {
 export function EmptyState({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
     <div className="state" role="status">
+      <Mascot size={72} className="state__mascot" />
       <h2>{title}</h2>
       <p>{children}</p>
       {action}
@@ -46,6 +48,7 @@ export function ErrorState({
 }) {
   return (
     <div className="state state--error" role="alert">
+      <Mascot size={72} className="state__mascot" />
       <h2>{title}</h2>
       <p>{children}</p>
       {onRetry && (

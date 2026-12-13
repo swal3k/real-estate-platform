@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, Check, ExternalLink, MapIcon, Minus, X } from 'lucide-react';
 import { FEATURES, type ListingDetail } from '@estate/shared';
-import { ApiError, listingUrl, sized, useRemote } from '../lib/api';
+import { ApiError, listingUrl, useRemote } from '../lib/api';
 import {
   area,
   CONDITION_LABELS,
@@ -15,6 +15,8 @@ import {
   TAG_LABELS,
 } from '../lib/format';
 import { CostReceipt } from '../components/CostReceipt';
+import { Gallery } from '../components/Gallery';
+import { SaveButton } from '../components/SaveButton';
 import { ErrorState } from '../components/States';
 
 export function OfferPage() {
@@ -34,9 +36,15 @@ export function OfferPage() {
   }, [remote]);
 
   const back = (
-    <Link className="back" to={state?.back ?? (from ? `/?${from}` : '/')}>
+    <Link className="back" to={state?.back ?? (from !== undefined ? `/search?${from}` : '/search')}>
       <ArrowLeft size={18} aria-hidden="true" />{' '}
-      {state?.back === '/for-you' ? 'Back to For you' : from !== undefined ? 'Back to results' : 'Search all offers'}
+      {state?.back === '/for-you'
+        ? 'Back to For you'
+        : state?.back === '/'
+          ? 'Back to home'
+          : from !== undefined
+            ? 'Back to results'
+            : 'Search all offers'}
     </Link>
   );
 
@@ -47,7 +55,7 @@ export function OfferPage() {
         <div className="offer" aria-busy="true" aria-label="Loading offer">
           <div className="offer__main">
             <div className="skeleton skeleton--heading" />
-            <div className="skeleton gallery__main" />
+            <div className="skeleton mosaic mosaic--empty" />
           </div>
           <div className="offer__aside">
             <div className="skeleton skeleton--panel" />
@@ -82,15 +90,18 @@ export function OfferPage() {
       <article className="offer" aria-labelledby="offer-title">
         <div className="offer__main offer__lead">
           <header className="offer__head">
-            <h1 className="offer__title" id="offer-title" tabIndex={-1} ref={headingRef}>
-              {l.title}
-            </h1>
-            <p className="offer__place">{[l.street, l.district, l.city].filter(Boolean).join(', ')}</p>
+            <div className="offer__titles">
+              <h1 className="offer__title" id="offer-title" tabIndex={-1} ref={headingRef}>
+                {l.title}
+              </h1>
+              <p className="offer__place">{[l.street, l.district, l.city].filter(Boolean).join(', ')}</p>
+            </div>
+            <SaveButton id={l.id} title={l.title} className="offer__save" />
           </header>
+        </div>
 
-          <div className="offer__gallery">
-            <Gallery images={l.images} title={l.title} />
-          </div>
+        <div className="offer__gallery">
+          <Gallery images={l.images} title={l.title} />
         </div>
 
         <aside className="offer__aside" aria-label="Cost and contact">
@@ -240,6 +251,26 @@ export function OfferPage() {
           <Description text={l.descriptionClean} />
         </div>
       </article>
+
+      {/* Phones and tablets: the figure that matters and the way to act on it stay in reach. */}
+      <div className="offer-bar">
+        <p className="offer-bar__cost">
+          <span className="offer-bar__amount">{l.transaction === 'RENT' ? pln(l.totalMonthlyPln ?? l.pricePln) : pln(l.pricePln)}</span>
+          <span className="offer-bar__sub">
+            {l.transaction === 'RENT'
+              ? l.totalMonthlyPln !== null
+                ? 'known monthly total'
+                : 'rent, fees not stated'
+              : l.pricePerM2
+                ? `${pln(l.pricePerM2)} per m²`
+                : 'price'}
+          </span>
+        </p>
+        <a className="button offer-bar__contact" href={l.url} target="_blank" rel="noreferrer">
+          View on otodom <ExternalLink size={16} aria-hidden="true" />
+          <span className="visually-hidden"> (opens in a new tab)</span>
+        </a>
+      </div>
     </>
   );
 }
@@ -295,33 +326,6 @@ function Breakdown({ l }: { l: ListingDetail }) {
         </tr>
       </tbody>
     </table>
-  );
-}
-
-function Gallery({ images, title }: { images: string[]; title: string }) {
-  const [active, setActive] = useState(0);
-  if (images.length === 0) return <div className="gallery__main" role="img" aria-label="No photos" />;
-  return (
-    <div>
-      <div className="gallery__main">
-        <img
-          src={sized(images[active] ?? null, 960, 720)}
-          alt={`${title}, photo ${active + 1} of ${images.length}`}
-          referrerPolicy="no-referrer"
-          width={960}
-          height={720}
-        />
-      </div>
-      {images.length > 1 && (
-        <div className="gallery__thumbs" role="group" aria-label="Photos">
-          {images.map((src, i) => (
-            <button type="button" key={src} aria-current={i === active} aria-label={`Show photo ${i + 1}`} onClick={() => setActive(i)}>
-              <img src={sized(src, 160, 120)} alt="" loading="lazy" referrerPolicy="no-referrer" width={160} height={120} />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }
 

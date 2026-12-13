@@ -53,6 +53,13 @@ export async function searchListings(pool: Pool, prefs: Preferences, sort: Sort,
   return { items: rows.map(toSummary), total: Number(count!.n) };
 }
 
+/** Summaries for a set of ids (saved offers), in no particular order; unknown ids are simply absent. */
+export async function getListingsByIds(pool: Pool, ids: number[]): Promise<ListingSummary[]> {
+  if (ids.length === 0) return [];
+  const [rows] = await pool.query<ListingRow[]>(`SELECT l.*, NULL AS distance_km, ${DUPLICATES} FROM listings l WHERE l.id IN (?)`, [ids]);
+  return rows.map(toSummary);
+}
+
 export async function getListing(pool: Pool, id: number): Promise<ListingDetail | null> {
   const [[r]] = await pool.query<ListingRow[]>(`SELECT l.*, NULL AS distance_km, ${DUPLICATES} FROM listings l WHERE l.id = ?`, [id]);
   if (!r) return null;
