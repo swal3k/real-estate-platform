@@ -21,6 +21,13 @@ describe('rule reader (works without an API key)', () => {
     expect(notes.join(' ')).toContain('34–46');
   });
 
+  it('a city we hold no offers for is reported, not used as a filter', () => {
+    const { preferences: p, notes } = rules('flat in Gdańsk up to 3000');
+    expect(p.city).toBeUndefined();
+    expect(notes.join(' ')).toContain('only have offers from Kraków and Warsaw, so “Gdańsk”');
+    expect(rules('mieszkanie w Krakowie').notes.join(' ')).not.toContain('only have offers');
+  });
+
   it('Polish: room for a student near a university with a budget', () => {
     const { preferences: p, clarify } = rules('pokój dla studenta blisko Politechniki Warszawskiej do 1800 zł');
     expect(p).toMatchObject({ transaction: 'RENT', propertyType: 'ROOM', city: 'Warszawa', budgetMax: 1800 });

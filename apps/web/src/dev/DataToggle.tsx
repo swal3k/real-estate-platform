@@ -2,6 +2,7 @@
  * DEV ONLY. "Demo / Worst case / Empty / One / 1,284" switch that swaps API responses at the fetch boundary, so the
  * real components render worst-case data. Never bundled into production (main.tsx imports it under import.meta.env.DEV).
  * The choice lives in ?data= on first load and in sessionStorage after that, so reloads and in-app navigation keep it.
+ * The switch is hidden until a ?data= link opens it; ?data=off hides it again.
  */
 import { useState } from 'react';
 import type { ListingDetail, ListingSummary } from '@estate/shared';
@@ -14,6 +15,7 @@ const KEY = 'lokum.dev.data';
 
 function currentMode(): Mode {
   const fromUrl = new URLSearchParams(location.search).get('data');
+  if (fromUrl === 'off') sessionStorage.removeItem(KEY);
   if (fromUrl && (MODES as readonly string[]).includes(fromUrl)) sessionStorage.setItem(KEY, fromUrl);
   const m = sessionStorage.getItem(KEY);
   return m && (MODES as readonly string[]).includes(m) ? (m as Mode) : 'demo';
@@ -77,6 +79,8 @@ export function installDataToggle() {
 
 export function DataToggle() {
   const [mode] = useState(currentMode);
+  // Hidden until opened with ?data=worst (or another mode), so it never sits over the app by surprise; ?data=off hides it.
+  if (sessionStorage.getItem(KEY) === null) return null;
   return (
     <div
       role="group"

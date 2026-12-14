@@ -10,6 +10,10 @@ describe('known places (abbreviations and Polish inflection)', () => {
     ['AGH', 'AGH'],
     ['Uniwersytetu Jagiellońskiego', 'Jagiellonian'],
     ['SGH', 'SGH'],
+    ['Wydział Elektroniki i Technik Informacyjnych PW', 'WEiTI'],
+    ['the electronics faculty of Warsaw University of Technology', 'WEiTI'],
+    ['Faculty of Electronics and Information Technology', 'WEiTI'],
+    ['Warsaw Tech', 'Warsaw University of Technology'],
   ])('%s → %s', (q, name) => {
     expect(findKnownPlace(q)?.name).toContain(name);
   });

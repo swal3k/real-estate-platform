@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { VoiceButton } from './VoiceButton';
 
@@ -8,11 +8,16 @@ interface Props {
   failed?: boolean;
   /** `hero`: the large field on the home page; `chat`: inside the guide panel. */
   variant?: 'hero' | 'compact' | 'chat';
+  /** The last sentence the page read; shown in the field so it can be corrected instead of retyped. */
+  sentence?: string;
 }
 
 /** The free-text (or spoken) search sentence. Rent or buy is chosen in the app bar. */
-export function SearchBar({ onAsk, busy = false, failed = false, variant = 'compact' }: Props) {
-  const [text, setText] = useState('');
+export function SearchBar({ onAsk, busy = false, failed = false, variant = 'compact', sentence }: Props) {
+  const [text, setText] = useState(sentence ?? '');
+  useEffect(() => {
+    if (sentence) setText(sentence);
+  }, [sentence]);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const askErrorId = `ask-error-${variant}`;
   const voiceErrorId = `voice-error-${variant}`;

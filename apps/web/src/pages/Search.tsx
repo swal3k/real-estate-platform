@@ -56,10 +56,12 @@ export function SearchPage() {
   const clearFilters = () => setParams(clearedParams(transaction));
   const hrefFor = (p: number) => `/search?${applyPatch(params, { page: p === 1 ? null : String(p) }).toString()}`;
 
-  const ask = async (sentence: string) => {
+  const [sentence, setSentence] = useState('');
+  const ask = async (text: string) => {
+    setSentence(text);
     setReading('busy');
     try {
-      const result = await interpretText(sentence);
+      const result = await interpretText(text);
       const ev: Record<string, string> = result.eventId ? { ev: String(result.eventId) } : {};
       // The sentence did not say rent or buy, but the app bar already does: answer the question from it.
       const fromMode =
@@ -121,7 +123,7 @@ export function SearchPage() {
             : 'Flats for sale, compared by price per m²'}
         </h1>
         <div data-ask-anchor>
-          <SearchBar onAsk={ask} busy={reading === 'busy'} failed={reading === 'error'} />
+          <SearchBar onAsk={ask} sentence={sentence} busy={reading === 'busy'} failed={reading === 'error'} />
         </div>
         {showUnderstood && understood.clarify && (
           <ClarifyQuestion

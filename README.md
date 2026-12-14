@@ -36,13 +36,9 @@ npm run dev:web
 
 ### AI (optional)
 
-The app works without AI. Chat search then uses the rule-based reader. To use Claude for chat search and the eval, sign in once:
+The app works without AI. Chat search then uses the rule-based reader. To use Claude for chat search and the eval, copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`, then restart the API. `.env` is gitignored, and the key is never committed.
 
-```bash
-ant auth login
-```
-
-Alternatively, copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. `.env` is gitignored, and the key is never committed.
+If you have the Anthropic CLI, `ant auth login` works too, with no key in a file.
 
 Model calls from the search box are capped at 10 a minute per client and 1,000 a day (`AI_CALLS_PER_MINUTE`, `AI_CALLS_PER_DAY`), so a shared link or a script cannot run up the bill. Over a cap, the rule-based reader answers instead of an error. Repeated sentences come from a cache and are not counted.
 
@@ -59,6 +55,10 @@ Model calls from the search box are capped at 10 a minute per client and 1,000 a
 | `npm run eval` | Measures AI extraction and interpretation against hand labels in `eval/` (about $0.01 with a key; without one, only the rule-based reader is scored) |
 | `npm run ingest:fetch` | Re-downloads offers from otodom, one request every 1.5 s (slow, and optional) |
 | `npm run ingest` | extract → normalize → enrich (Claude, cached) → load, and re-exports the seed |
+
+### Checking empty and extreme states (dev only)
+
+In `npm run dev:web`, open any page with `?data=worst` (or `empty`, `one`, `many`) to show a small switch at the bottom of the screen: **Demo data / Worst case / Empty / One / 1,284**. It swaps the API responses for fixtures with long names, missing fields, no photos, zero results and a huge count, so the real components can be checked against bad data. `?data=off` hides it. It is not part of the production build.
 
 ## How it is built
 
@@ -108,8 +108,20 @@ The events in a local database are from development testing, not from real users
 - 100 offers, and a snapshot only: there is no re-fetching.
 - Distance is in a straight line.
 - Neighbourhood tags ("quiet", "green") are the advertiser's words, not checked against a map.
-- The eval set is small: 15 offers and 10 queries. Labels were written from the description text. See REASONING.md for the known failure mode.
+- The eval set is small: 15 offers and 11 queries. Labels were written from the description text. See REASONING.md for the known failure mode.
 - The profile lives in one browser (localStorage) and does not sync.
+
+## How I worked with Claude Code
+
+The brief welcomes coding with AI, so Claude Code wrote most of the code and I directed and reviewed it.
+
+1. **Plan first.** Before any code we agreed on a plan in plan mode: the user, the data, the schema, where AI is used and where not, a time budget per step and what to cut first. It is in [docs/plan.md](docs/plan.md), in Polish, as written.
+2. **Rules for the agent.** Commit only after my approval; the API key never in the repo; no contact or owner data (GDPR); polite fetching; when the plan meets the data and turns out wrong, say so and propose a change instead of quietly working around it.
+3. **One step at a time.** After each step of the plan the agent stopped and showed proof (a browser screenshot or a test run) before going on.
+4. **Measured, not trusted.** The AI parts are checked against hand labels with `npm run eval`; the numbers are in REASONING.md.
+5. **Review rounds.** An accessibility and UI audit, a worst-case data pass (the dev switch above), and a run from a fresh clone without a key.
+
+The product bet, the data rules, the UX and the visual design are mine; I can explain or change any part of the code.
 
 ## Time spent
 

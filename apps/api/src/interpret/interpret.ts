@@ -22,7 +22,13 @@ const AiReading = z.object({
   transaction: z.enum(['RENT', 'SELL']).nullable().describe('null if the text does not say or clearly imply renting vs buying'),
   propertyType: z.enum(['FLAT', 'ROOM']).nullable().describe('ROOM = a room in a shared flat; FLAT = a whole flat/studio'),
   city: z.enum(['Kraków', 'Warszawa']).nullable(),
-  near: z.string().nullable().describe('A named place the user wants to be near (university, metro station, street), as written'),
+  near: z
+    .string()
+    .nullable()
+    .describe(
+      'A named place the user wants to be near or in: a university or faculty, metro station, street or district. Give its official Polish name in the nominative when you know it ("electronics faculty of Warsaw University of Technology" -> "Wydział Elektroniki i Technik Informacyjnych PW", "na Kazimierzu" -> "Kazimierz"), otherwise as written.',
+    ),
+  otherCity: z.string().nullable().describe('A city the user names that is not Kraków or Warsaw (e.g. Gdańsk), as written; else null'),
   budgetMaxPln: z.number().nullable().describe('Only an explicit amount. "cheap" is NOT an amount.'),
   cheap: z.boolean().describe('User asks for cheap/affordable/budget without an amount'),
   areaMin: z.number().nullable(),
@@ -92,6 +98,8 @@ export function toInterpretation(r: Reading, source: 'ai' | 'rules'): Omit<Inter
     areaMax = Math.ceil(r.areaAbout * (1 + AREA_TOLERANCE));
     notes.push(`“${r.areaAbout} m²” read as ${areaMin}–${areaMax} m²`);
   }
+  // We hold offers from two cities only; say so instead of quietly showing both.
+  if (r.otherCity && !r.city) notes.push(`We only have offers from Kraków and Warsaw, so “${r.otherCity}” is not used`);
   if (r.cheap && !r.budgetMaxPln) notes.push('“Cheap” means the cheapest third of comparable offers in our data');
   if (r.preferGoodCondition) notes.push('“Nice” ranks offers described as new or in good condition higher; it does not hide others');
   if (r.neighbourhood.length) notes.push('Neighbourhood wishes rank offers whose descriptions mention them; this is not checked on a map');

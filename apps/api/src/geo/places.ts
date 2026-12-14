@@ -18,14 +18,15 @@ export const KNOWN_PLACES: KnownPlace[] = [
     city: 'Warszawa',
     lat: 52.2189,
     lng: 21.0122,
-    aliases: /\bweiti\b|elektroniki i technik informacyjnych|nowowiejska 15/,
+    aliases:
+      /\bweiti\b|elektroniki i technik informacyjnych|nowowiejska 15|electronics (?:and information technology )?(?:faculty|department)|faculty of electronics/,
   },
   {
     name: 'Warsaw University of Technology (main building)',
     city: 'Warszawa',
     lat: 52.2216,
     lng: 21.0074,
-    aliases: /\bpw\b|politechni[a-z]*\b(?! krakowsk)|warsaw university of technology/,
+    aliases: /\bpw\b|politechni[a-z]*\b(?! krakowsk)|warsaw (?:university of technology|tech\b|polytechnic)/,
   },
   {
     name: 'University of Warsaw (main campus)',

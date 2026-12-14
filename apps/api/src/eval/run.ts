@@ -7,6 +7,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import '../db/pool.js'; // loads .env
+import { findKnownPlace } from '../geo/places.js';
 import { readByAi, toInterpretation } from '../interpret/interpret.js';
 import { readByRules } from '../interpret/rules.js';
 
@@ -110,7 +111,10 @@ function scoreReading(r: ReturnType<typeof toInterpretation>, expect: Expect) {
   const pr = r.preferences as Record<string, unknown>;
   const wrong: string[] = [];
   for (const [k, want] of Object.entries(expect)) {
-    const got: unknown = k === 'clarify' ? r.clarify !== null : k === 'near' ? (r.preferences.near?.label ?? null) : (pr[k] ?? null);
+    // near is scored as the app shows it: a known place (WEiTI, AGH…) is replaced by its name before the search.
+    const near = r.preferences.near?.label ?? null;
+    const got: unknown =
+      k === 'clarify' ? r.clarify !== null : k === 'near' ? near && (findKnownPlace(near)?.name ?? near) : (pr[k] ?? null);
     let ok: boolean;
     if (k === 'near') ok = typeof got === 'string' && got.toLowerCase().includes(String(want));
     else if (Array.isArray(want)) ok = JSON.stringify([...((got as string[]) ?? [])].sort()) === JSON.stringify([...want].sort());
@@ -149,7 +153,7 @@ for (const q of queries) {
   const rulesCell = rules.wrong.length ? `${rules.right}/${rules.fields}: ${rules.wrong.join(', ')}` : `${rules.right}/${rules.fields}`;
   rows.push(`| ${q.text} | ${aiCell} | ${rulesCell} |`);
 }
-log('## 2. Reading a search sentence (10 queries)\n');
+log(`## 2. Reading a search sentence (${queries.length} queries)\n`);
 log('| Query | Model | Rules (fallback) |');
 log('|---|---|---|');
 rows.forEach((r) => log(r));

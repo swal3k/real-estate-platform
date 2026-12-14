@@ -10,6 +10,8 @@ export interface Reading {
   transaction: 'RENT' | 'SELL' | null;
   propertyType: 'FLAT' | 'ROOM' | null;
   city: 'Kraków' | 'Warszawa' | null;
+  /** A city outside the data (e.g. Gdańsk); reported to the user, never used as a filter. */
+  otherCity?: string | null;
   near: string | null;
   budgetMaxPln: number | null;
   cheap: boolean;
@@ -43,6 +45,10 @@ const TAG_WORDS: [NeighbourhoodTag, RegExp][] = [
   ['near_university', /universit|uczelni|campus|kampus|politechni/],
 ];
 
+/** Large Polish cities we hold no offers for; stems cover inflected forms ("w Gdańsku"). */
+const OTHER_CITIES =
+  /\b(?:gda[nń]sk|gdyni|sopot|wroc[lł]aw|pozna[nń]|[lł][oó]d[zź]|katowic|lublin|szczecin|bydgoszcz|toru[nń]|rzesz[oó]w|bia[lł]ystok|olsztyn|kielc|opol)\p{L}*/iu;
+
 /** "3 500" / "3.500" -> 3500; with a thousands suffix "3.5k" / "3,5 tys" -> 3500. */
 const amount = (s: string, thousands: boolean) =>
   thousands ? Math.round(parseFloat(s.replace(/\s/g, '').replace(',', '.')) * 1000) : Number(s.replace(/[\s.,]/g, ''));
@@ -74,6 +80,10 @@ export function readByRules(input: string): Reading {
 
   if (/krak[oó]w|krakow|cracow/.test(t)) r.city = 'Kraków';
   else if (/warsz|warsaw|wawa/.test(t)) r.city = 'Warszawa';
+  else {
+    const other = input.match(OTHER_CITIES);
+    if (other) r.otherCity = other[0];
+  }
 
   const near = input.match(
     /\b(?:near|close to|next to|by|blisko|koło|kolo|przy|obok)\s+([\p{Lu}][\p{L}\d.\- ]{1,40}?)(?=[,.;]|\s+(?:in|w|and|i|with|z|do|up|under|below|for|dla|max|poniżej)\b|\s+\d|$)/u,

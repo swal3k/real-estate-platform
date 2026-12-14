@@ -21,14 +21,14 @@
 
 AI is **not** used for ranking, prices or distances, so those can be explained.
 
-**Measured** (`npm run eval`, 15 offers labelled by hand, 10 queries):
+**Measured** (`npm run eval`, 15 offers labelled by hand, 11 queries):
 
 | What was measured | Without AI | With AI |
 |---|---|---|
 | "Is the monthly cost complete?" right | 53% | 93% |
 | Deposits read correctly | 77% | 100% |
 | Offers wrongly shown as complete | 0 | 0 |
-| Query fields / whole queries right | 87% / 7 of 10 | 93% / 8 of 10 |
+| Query fields / whole queries right | 86% / 7 of 11 | 94% / 9 of 11 |
 
 One query was a prompt-injection attempt; neither reader followed it.
 
