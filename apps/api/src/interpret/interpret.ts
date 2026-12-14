@@ -11,6 +11,7 @@ import { z } from 'zod/v4';
 import { FEATURES, NEIGHBOURHOOD_TAGS, Preferences, preferencesToParams, type Clarification, type Interpretation } from '@estate/shared';
 import type { Pool } from 'mysql2/promise';
 import { geocode } from '../geo/geocode.js';
+import { createModelBudget, type ModelBudget } from './budget.js';
 import { readByRules, type Reading } from './rules.js';
 
 const MODEL = 'claude-haiku-5-5';
@@ -53,11 +54,19 @@ function getClient(): Anthropic | null {
 
 const cache = new Map<string, Reading>();
 
-export async function readByAi(text: string): Promise<Reading | null> {
+/** Limits for model calls from the search box; both can be changed in .env. Repeated sentences come from the cache and cost nothing. */
+const budget = createModelBudget({
+  perClientPerMinute: Number(process.env.AI_CALLS_PER_MINUTE ?? 10),
+  perDay: Number(process.env.AI_CALLS_PER_DAY ?? 1000),
+});
+
+/** Reads a sentence with Claude. Returns null (so the rules answer) without credentials, on refusal, or when the budget is used up. */
+export async function readByAi(text: string, limit?: { budget: ModelBudget; client: string }): Promise<Reading | null> {
   const c = getClient();
   if (!c) return null;
   const key = text.trim().toLowerCase();
   if (cache.has(key)) return cache.get(key)!;
+  if (limit && !limit.budget.take(limit.client)) return null;
   const res = await c.messages.parse({
     model: MODEL,
     max_tokens: 2000,
@@ -124,9 +133,9 @@ function rentOrBuy(p: Preferences): Clarification {
   };
 }
 
-async function read(text: string, log: { warn: (o: object, m: string) => void }) {
+async function read(text: string, client: string, log: { warn: (o: object, m: string) => void }) {
   try {
-    const ai = await readByAi(text);
+    const ai = await readByAi(text, { budget, client });
     if (ai) return toInterpretation(ai, 'ai');
   } catch (err) {
     log.warn({ err: (err as Error).message }, 'interpret: model call failed, using rules');
@@ -138,8 +147,9 @@ export async function interpret(
   pool: Pool,
   text: string,
   log: { warn: (o: object, m: string) => void },
+  client = 'local',
 ): Promise<Omit<Interpretation, 'eventId'>> {
-  const result = await read(text, log);
+  const result = await read(text, client, log);
   return withPlace(pool, result);
 }
 

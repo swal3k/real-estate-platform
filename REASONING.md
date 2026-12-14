@@ -2,81 +2,52 @@
 
 **Product bet:** people renting in Kraków and Warsaw choose by *what they will really pay each month* and *how far it is from where they go every day*. Portals show the headline rent. Lokum shows the full monthly cost, and says what is still unknown.
 
-## What data was extracted, and why
+## Data, and why
 
-The dataset is 100 otodom offers, chosen to cover the three user journeys:
-
-| City | Rent: flats | Rent: rooms | Sale: flats |
-|---|---|---|---|
-| Kraków | 20 | – | 30 |
-| Warsaw | 32 | 18 | – |
-
-Fields kept for each offer:
-
-- **Money:** price, admin fee, deposit.
-- **Size and layout:** area, rooms, floor.
-- **Features:** 8 features (balcony, lift, parking, furnished, pets, students welcome, air conditioning, garden).
-- **Location:** coordinates, plus whether they are exact or only the district.
-- **Content:** images and the description.
-
-Each field records its source: `portal`, `ai` or `derived`. Contact details and owner data are never stored (GDPR), and phone numbers are removed from descriptions.
+100 otodom offers, picked to cover the three user journeys: Kraków (20 flats to rent, 30 for sale) and Warsaw (32 flats and 18 rooms to rent). For each offer we keep the money (price, admin fee, deposit), size and layout, 8 features such as balcony, lift and pets, the location (exact or district only), images and the description. Every field records its source: `portal`, `ai` or `derived`. Contact and owner data are never stored (GDPR), and phone numbers and emails are removed from descriptions.
 
 ## Messy data
 
-- **Unknown is `null`, never `0`.** The UI shows an unknown amount as a hatched part of the cost bar, not as a smaller price.
-- **The portal wins over text.** AI only fills empty fields.
-- **Disagreements are shown, not hidden.** 36 offers have a mismatch between the description and the portal fields, and the offer page says so.
-- **Quality flags mark the oddities.** Examples:
-  - a room listed with the whole flat's area;
-  - an admin fee that is higher than the rent;
-  - a location known only to the district (20 offers). These are left out of distance search instead of being guessed.
-- **The utilities lump sum is counted once.** Room landlords often put the utilities lump sum in the "admin fee" field. If the text's utilities amount equals that fee, it is not counted a second time.
+- **Unknown is `null`, never `0`.** An unknown amount is a hatched part of the cost bar, not a smaller price.
+- **The portal wins over text.** AI only fills empty fields. When they disagree (36 offers), the offer page says so.
+- **Quality flags mark oddities**, e.g. an admin fee higher than the rent. The 20 offers located only to the district are left out of distance search instead of guessed.
+- **The utilities lump sum is counted once.** Room landlords often put it in the "admin fee" field; when the text's amount matches, it is not added again.
 - **Cross-listed duplicates** are grouped into one result.
 
 ## Where AI is used, and why
 
-1. **Enrichment at ingest (Claude Haiku, structured output).** Fees, utilities, deposit, condition, neighbourhood mentions and a short English summary live only in free Polish text. Rules cannot read that reliably. Results are cached by prompt hash, and the run over all 100 offers cost about $0.04.
-2. **Reading a search sentence.** The model fills the *same* preferences schema the filters use. The person sees the result as removable chips, plus notes such as "40 m² read as 34–46 m²". When the model is unavailable, a rule-based reader takes over.
-   - The model never writes SQL.
-   - "Cheap" is not the model's opinion. It is the cheapest third of comparable offers in our data.
+1. **Enrichment at ingest** (Claude Haiku, structured output). Fees, utilities, deposit, condition and neighbourhood live only in free Polish text, which rules cannot read reliably. Cached by prompt hash; all 100 offers cost about $0.04.
+2. **Reading a search sentence** into the *same* schema the filters use, shown as removable chips with notes such as "40 m² read as 34–46 m²". The model never writes SQL, and "cheap" means the cheapest third of comparable offers in our data, not the model's opinion. Without a key, or over the call limit, a rule-based reader answers.
 
-AI is **not** used for ranking, prices or distances. Those are computed so they can be explained.
+AI is **not** used for ranking, prices or distances, so those can be explained.
 
-**Measured (`npm run eval`, 15 offers labelled by hand, 10 queries):**
+**Measured** (`npm run eval`, 15 offers labelled by hand, 10 queries):
 
 | What was measured | Without AI | With AI |
 |---|---|---|
-| Offers where "is the monthly cost complete?" was right | 53% (portal fields only) | 93% |
+| "Is the monthly cost complete?" right | 53% | 93% |
 | Deposits read correctly | 77% | 100% |
 | Offers wrongly shown as complete | 0 | 0 |
-| Query fields read correctly | 87% (rules) | 93% (model) |
-| Queries read fully right | 7/10 (rules) | 8/10 (model) |
+| Query fields / whole queries right | 87% / 7 of 10 | 93% / 8 of 10 |
 
-One query was a prompt-injection attempt. Neither reader followed it.
+One query was a prompt-injection attempt; neither reader followed it.
 
 ## Key assumption
 
-What advertisers write about fees is accurate enough to add up. When it is not, we prefer to say "unknown" or "these disagree" over showing a precise but wrong number.
+What advertisers write about fees is accurate enough to add up. When it is not, we say "unknown" or "these disagree" rather than show a precise but wrong number.
 
 ## Success metric
 
-**The share of searches where the person opens one of the top 10 results without editing the chips the app understood.**
-
-- It measures, in one number, whether we read their intent and ranked well.
-- It is logged in `search_events` (see the SQL in the README).
-- Counter-metric: the share of searches that end with zero results.
+**The share of searches where the person opens one of the top 10 results without editing the chips.** One number for "we understood the intent and ranked well", logged in `search_events`. Counter-metric: searches that end with zero results.
 
 ## Failure mode
 
-**The same money described twice.** In one labelled offer, the portal says rent 1300 + fee 400, while the text says rent 1250 + bills 450. We add the 450 as utilities and show 2150 instead of 1700. The conflict notice appears, but the headline number is wrong.
-
-A related issue: "with a lift, parking is a must" makes *both* features required, so the results shrink. The chip is visible and removable, but the person has to notice it.
+**The same money described twice.** The portal says rent 1300 + fee 400; the text says rent 1250 + bills 450. We add the 450 as utilities and show 2150 instead of 1700. The conflict notice appears, but the headline number is wrong. Related: "with a lift, parking is a must" makes *both* features required; the chip is removable, but the person has to notice it.
 
 ## With more time
 
-- A per-field confidence score, plus a review queue for conflicting offers.
-- Re-checking that the sum matches whenever the text states a total.
-- A larger labelled set, with the eval running in CI.
-- Real travel time (transit) instead of straight-line distance, and a map.
-- Scheduled re-fetching with change detection.
+- A per-field confidence score, a review queue for conflicts, and a larger labelled set with the eval in CI.
+- Transit time instead of straight-line distance, and a map.
+- Scheduled re-fetching with change detection; cities in one shared list, so a new city is config plus one ingest run.
 - A/B testing soft ranking against the success metric.
+- A public deployment: not done because the offers and photos belong to otodom.

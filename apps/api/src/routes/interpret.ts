@@ -28,7 +28,7 @@ export async function interpretRoutes(app: FastifyInstance, { pool }: { pool: Po
   app.post('/api/interpret', async (req, reply): Promise<Interpretation | void> => {
     const body = InterpretBody.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: 'invalid_body', issues: body.error.issues });
-    const result = await interpret(pool, body.data.text, req.log);
+    const result = await interpret(pool, body.data.text, req.log, req.ip);
     const [ins] = await pool.query<ResultSetHeader>('INSERT INTO search_events (text, preferences, result_count) VALUES (?, ?, 0)', [
       body.data.text,
       JSON.stringify(result.preferences),

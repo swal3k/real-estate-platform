@@ -44,6 +44,8 @@ ant auth login
 
 Alternatively, copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. `.env` is gitignored, and the key is never committed.
 
+Model calls from the search box are capped at 10 a minute per client and 1,000 a day (`AI_CALLS_PER_MINUTE`, `AI_CALLS_PER_DAY`), so a shared link or a script cannot run up the bill. Over a cap, the rule-based reader answers instead of an error. Repeated sentences come from a cache and are not counted.
+
 ### Other scripts
 
 | Command | What it does |
@@ -108,3 +110,7 @@ The events in a local database are from development testing, not from real users
 - Neighbourhood tags ("quiet", "green") are the advertiser's words, not checked against a map.
 - The eval set is small: 15 offers and 10 queries. Labels were written from the description text. See REASONING.md for the known failure mode.
 - The profile lives in one browser (localStorage) and does not sync.
+
+## Time spent
+
+About 4 hours of coding (230 minutes), including writing prompts for Claude Code and reviewing and testing its work. On top of that, about 1.5 hours away from the computer: planning, the requirements, UX and the visual design. About 5.5 hours in total.
